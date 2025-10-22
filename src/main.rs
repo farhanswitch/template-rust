@@ -5,7 +5,7 @@ use actix_cors::Cors;
 use actix_web::middleware::Logger;
 use actix_web::{App, HttpServer, http::header, web};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDateTime, Utc};
 use dotenv::dotenv;
 use sqlx::{Pool, Postgres};
 pub struct AppState {
@@ -20,11 +20,20 @@ async fn main() -> std::io::Result<()> {
     env_logger::init();
     let pool = connections::postgres::get_db_pool().await;
     // Contoh query
-    match sqlx::query_as::<_, (DateTime<Utc>,)>("SELECT NOW()")
+    match sqlx::query_as::<_, (NaiveDateTime,)>("SELECT created_at FROM public.entries LIMIT 1;")
         .fetch_one(pool)
         .await
     {
-        Ok(row) => println!("Query result: {}", row.0),
+        Ok(row) => {
+            println!("Query result: {}", row.0);
+            // Mengonversi ke zona waktu Asia/Jakarta untuk ditampilkan
+            // let jakarta_timezone = chrono_tz::Asia::Jakarta;
+            // let timestamp_in_jakarta = row.0.with_timezone(&jakarta_timezone);
+            // println!(
+            //     "Waktu di Jakarta: {}",
+            //     timestamp_in_jakarta.format("%Y-%m-%d %H:%M:%S %Z")
+            // );
+        }
         Err(e) => println!("Query failed: {}", e),
     }
 
