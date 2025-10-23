@@ -1,16 +1,17 @@
 mod connections;
+mod internals;
+mod repositories;
 mod router;
+mod schemas;
 mod utilities;
 use actix_cors::Cors;
 use actix_web::middleware::Logger;
 use actix_web::{App, HttpServer, http::header, web};
 
-use chrono::{DateTime, NaiveDateTime, Utc};
+use chrono::NaiveDateTime;
 use dotenv::dotenv;
-use sqlx::{Pool, Postgres};
-pub struct AppState {
-    db: &'static Pool<Postgres>,
-}
+
+pub struct AppState {}
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     if std::env::var_os("RUST_LOG").is_none() {
@@ -52,7 +53,7 @@ async fn main() -> std::io::Result<()> {
             ])
             .supports_credentials();
         App::new()
-            .app_data(web::Data::new(AppState { db: pool }))
+            .app_data(web::Data::new(AppState {}))
             .configure(router::config)
             .wrap(cors)
             .wrap(Logger::default())
